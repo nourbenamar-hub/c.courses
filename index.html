@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr"> 
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escompte — Programme complet</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
+    --primary:#4f46e5; --ok:#16a34a; --bad:#dc2626; --warn:#d97706; --radius:14px;
+  }
+  body.dark{
+    --bg:#0b1020; --card:#151b30; --text:#e8ecf8; --muted:#93a0c0; --border:#26304f;
+    --primary:#818cf8; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    transition:background .25s,color .25s;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:16px}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    max-width:1000px;margin:0 auto;padding:18px 16px 0
+  }
+  h1{margin:0;font-size:1.6rem}
+  h2{margin:0 0 14px;font-size:1.1rem}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    padding:10px 16px;border:1px solid var(--border);border-radius:999px;background:var(--card);
+    color:var(--text);cursor:pointer;font-size:.95rem
+  }
+  .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .panel{display:none}
+  .panel.active{display:block}
+
+  .cards{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px
+  }
+  .card{
+    background:var(--card);border:1px solid var(--border);border-left:5px solid var(--primary);
+    border-radius:var(--radius);padding:14px 16px
+  }
+  .card small{display:block;color:var(--muted);font-size:.8rem}
+  .card b{font-size:1.35rem}
+  .card.ok{border-left-color:var(--ok)}
+  .card.bad{border-left-color:var(--bad)}
+  .card.warn{border-left-color:var(--warn)}
+
+  .box{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;margin-bottom:16px
+  }
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  label{display:block;margin-bottom:5px;font-size:.82rem;color:var(--muted)}
+  input{
+    width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;
+    background:var(--bg);color:var(--text);font-size:1rem
+  }
+  input:focus{outline:2px solid var(--primary)}
+
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{
+    padding:10px 16px;border:0;border-radius:9px;background:var(--primary);color:#fff;
+    font-size:.95rem;cursor:pointer
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{
+    background:transparent;color:var(--text);border:1px solid var(--border)
+  }
+  .btn.del{background:none;color:var(--bad);padding:2px 8px;font-size:1.1rem}
+
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:.8rem}
+  .num{text-align:right}
+  tr.total td{font-weight:700;background:var(--bg)}
+  .hint{color:var(--muted);font-size:.82rem;margin:10px 0 0}
+  .error{color:var(--bad);min-height:1.2em;margin:8px 0 0}
+
+  @media print{
+    header,.tabs,.cards,.actions,.box:not(.printable){display:none!important}
+    body{background:#fff;color:#000}
+    .box{border:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>💸 Escompte commercial</h1>
+    <p class="sub">Programme complet · année commerciale de 360 jours</p>
+  </div>
+  <button id="btnTheme" class="btn ghost" title="Mode sombre">🌙</button>
+</header>
+
+<main class="wrap">
+  <nav class="tabs">
+    <button class="tab active" data-tab="simple">1. Escompte simple</button>
+    <button class="tab" data-tab="bord">2. Bordereau</button>
+    <button class="tab" data-tab="moy">3. Échéance moyenne</button>
+    <button class="tab" data-tab="hist">4. Historique</button>
+  </nav>
+
+  <!-- ONGLET 1 -->
+  <section class="panel active" id="tab-simple">
+    <div class="cards">
+      <div class="card"><small>Escompte commercial</small><b id="sEsc">0.000</b></div>
+      <div class="card warn"><small>Agios TTC</small><b id="sTTC">0.000</b></div>
+      <div class="card ok"><small>Valeur nette</small><b id="sNet">0.000</b></div>
+      <div class="card bad"><small>Taux réel</small><b id="sTR">0.00 %</b></div>
+    </div>
+
+    <div class="box">
+      <h2>📝 Données</h2>
+      <div class="grid">
+        <div><label>Valeur nominale (N)</label><input id="s_N" type="number" step="any" min="0" value="10000"></div>
+        <div><label>Taux d'escompte (%)</label><input id="s_t" type="number" step="any" min="0" value="9"></div>
+        <div><label>Durée (jours)</label><input id="s_n" type="number" step="1" min="0" value="60"></div>
+        <div><label>Jours de banque</label><input id="s_jb" type="number" step="1" min="0" value="0"></div>
+        <div><label>Taux de commission (%)</label><input id="s_c" type="number" step="any" min="0" value="0"></div>
+        <div><label>Commission fixe</label><input id="s_f" type="number" step="any" min="0" value="0"></div>
+        <div><label>TVA sur agios (%)</label><input id="s_v" type="number" step="any" min="0" value="19"></div>
+      </div>
+      <div class="actions"><button class="btn" id="sSave">💾 Enregistrer</button></div>
+      <p class="error" id="sErr"></p>
+    </div>
+
+    <div class="box">
+      <h2>🧮 Détail du calcul</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Désignation</th><th>Formule</th><th class="num">Valeur</th></tr></thead>
+          <tbody id="sDet"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONGLET 2 -->
+  <section class="panel" id="tab-bord">
+    <div class="cards">
+      <div class="card"><small>Total nominal</small><b id="bNom">0.000</b></div>
+      <div class="card warn"><small>Total agios TTC</small><b id="bTTC">0.000</b></div>
+      <div class="card ok"><small>Net à créditer</small><b id="bNet">0.000</b></div>
+      <div class="card bad"><small>Taux réel moyen</small><b id="bTR">0.00 %</b></div>
+    </div>
+
+    <div class="box">
+      <h2>⚙️ Conditions de la banque</h2>
+      <div class="grid" id="bCond">
+        <div><label>Date de négociation</label><input id="b_dn" type="date"></div>
+        <div><label>Taux d'escompte (%)</label><input id="b_t" type="number" step="any" min="0" value="9"></div>
+        <div><label>Taux de commission (%)</label><input id="b_c" type="number" step="any" min="0" value="0"></div>
+        <div><label>Commission fixe / effet</label><input id="b_f" type="number" step="any" min="0" value="0"></div>
+        <div><label>TVA sur agios (%)</label><input id="b_v" type="number" step="any" min="0" value="19"></div>
+        <div><label>Jours de banque</label><input id="b_jb" type="number" step="1" min="0" value="0"></div>
+      </div>
+      <p class="hint">Diviseur = 36000 / taux = <b id="bDiv">4000</b></p>
+    </div>
+
+    <div class="box">
+      <h2>📝 Les effets</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>N°</th><th>Valeur nominale</th><th>Échéance</th><th>Jours</th><th></th></tr></thead>
+          <tbody id="bRows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn" data-add="bord">+ Ajouter un effet</button>
+        <button class="btn ghost" data-reset="bord">Réinitialiser</button>
+      </div>
+      <p class="error" id="bErr"></p>
+    </div>
+
+    <div class="box printable">
+      <h2>🧮 Bordereau</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th class="num">Nominal</th>
+              <th class="num">Jours</th>
+              <th class="num">Nombre</th>
+              <th class="num">Escompte</th>
+              <th class="num">Commission</th>
+              <th class="num">Agios HT</th>
+              <th class="num">TVA</th>
+              <th class="num">Agios TTC</th>
+              <th class="num">Net</th>
+            </tr>
+          </thead>
+          <tbody id="bOut"></tbody>
+        </table>
+      </div>
+      <p class="hint">Nombre = N×n/100 · Escompte = N×t×n/36000 · Agios HT = Escompte + Commission · Net = N − Agios TTC</p>
+      <div class="actions">
+        <button class="btn" id="bSave">💾 Enregistrer</button>
+        <button class="btn ghost" id="bCsv">⬇ Export CSV</button>
+        <button class="btn ghost" id="bPrint">🖨 Imprimer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONGLET 3 -->
+  <section class="panel" id="tab-moy">
+    <div class="cards">
+      <div class="card"><small>Total nominal</small><b id="mNom">0.000</b></div>
+      <div class="card ok"><small>Échéance moyenne</small><b id="mEch">0 jours</b></div>
+    </div>
+    <div class="box">
+      <h2>📝 Effets à remplacer</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>N°</th><th>Valeur nominale</th><th>Échéance (jours)</th><th></th></tr></thead>
+          <tbody id="mRows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn" data-add="moy">+ Ajouter un effet</button>
+        <button class="btn ghost" data-reset="moy">Réinitialiser</button>
+      </div>
+      <p class="hint">Échéance moyenne = Σ (N × n) / Σ N</p>
+    </div>
+  </section>
+
+  <!-- ONGLET 4 -->
+  <section class="panel" id="tab-hist">
+    <div class="box">
+      <h2>📜 Historique des calculs</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th class="num">Nominal</th><th class="num">Net</th><th></th></tr></thead>
+          <tbody id="hBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => parseFloat($(id).value) || 0;
+  const fmt = (x) => (isFinite(x) ? x : 0).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const joursEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+  const store = {
+    get(k, def) {
+      try {
+        const v = JSON.parse(localStorage.getItem(k));
+        return v === null ? def : v;
+      } catch (e) {
+        return def;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+      } catch (e) {}
+    },
+  };
+
+  const listes = {
+    bord: [{ n: 10000, d: "", j: 60 }, { n: 6500, d: "", j: 90 }, { n: 4200, d: "", j: 45 }],
+    moy: [{ n: 5000, j: 30 }, { n: 8000, j: 60 }],
+  };
+
+  let historique = [];
+  let dernierSimple = null;
+  let dernierBord = null;
+
+  function ouvrirOnglet(nom) {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === nom));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + nom));
+  }
+
+  document.querySelectorAll(".tab").forEach((t) => {
+    t.addEventListener("click", () => ouvrirOnglet(t.dataset.tab));
+  });
+
+  function calcSimple() {
+    $("sErr").textContent = "";
+    const N = num("s_N");
+    const t = num("s_t");
+    const c = num("s_c");
+    const f = num("s_f");
+    const v = num("s_v");
+    const n = num("s_n") + num("s_jb");
+
+    if (N <= 0 || n <= 0) {
+      $("sErr").textContent = "Vérifie : N > 0 et durée > 0.";
+      return;
+    }
+
+    const esc = (N * t * n) / 36000;
+    const com = (N * c * n) / 36000 + f;
+    const ht = esc + com;
+    const tva = (ht * v) / 100;
+    const ttc = ht + tva;
+    const net = N - ttc;
+    const tr = net > 0 ? (ttc * 36000) / (net * n) : 0;
+    const er = (N * t * n) / (36000 + t * n);
+
+    dernierSimple = { N, t, n, c, f, v, jb: num("s_jb"), esc, ttc, net, tr };
+
+    $("sEsc").textContent = fmt(esc);
+    $("sTTC").textContent = fmt(ttc);
+    $("sNet").textContent = fmt(net);
+    $("sTR").textContent = tr.toFixed(2) + " %";
+
+    const R = [
+      ["Valeur nominale", "N", fmt(N)],
+      ["Durée totale", "n = jours + jours de banque", n + " j"],
+      ["Escompte commercial", "N × t × n / 36000", fmt(esc)],
+      ["Commission", "N × c × n / 36000 + fixe", fmt(com)],
+      ["Agios HT", "Escompte + Commission", fmt(ht)],
+      ["TVA sur agios", "Agios HT × TVA", fmt(tva)],
+      ["Agios TTC", "Agios HT + TVA", fmt(ttc)],
+      ["Valeur nette", "N − Agios TTC", fmt(net)],
+      ["Taux réel", "Agios TTC × 36000 / (Net × n)", tr.toFixed(3) + " %"],
+      ["Escompte rationnel", "N × t × n / (36000 + t × n)", fmt(er)],
+      ["Valeur actuelle rationnelle", "N − Escompte rationnel", fmt(N - er)],
+    ];
+
+    let rows = "";
+    R.forEach(function (r, i) {
+      const cls = (i === 7 || i === 8 ? "total" : "");
+      rows += '<tr class="' + cls + '"><td>' + r[0] + '</td><td>' + r[1] + '</td><td class="num">' + r[2] + '</td></tr>';
+    });
+    $("sDet").innerHTML = rows;
+  }
+
+  document.querySelectorAll("#tab-simple input").forEach((el) => {
+    el.addEventListener("input", calcSimple);
+  });
+
+  $("sSave").addEventListener("click", () => {
+    if (!dernierSimple) return;
+    ajouterHistorique({
+      type: "simple",
+      nominal: dernierSimple.N,
+      net: dernierSimple.net,
+      data: dernierSimple
+    });
+  });
+
+  function afficherSaisie(nom) {
+    const avecDate = nom === "bord";
+    const tbody = $(nom === "bord" ? "bRows" : "mRows");
+    let html = "";
+
+    listes[nom].forEach(function (e, i) {
+      const attr = ' data-l="' + nom + '" data-i="' + i + '"';
+      html += "<tr><td>" + (i + 1) + "</td>";
+      html += '<td><input type="number" step="any" min="0"' + attr + ' data-k="n" value="' + e.n + '"></td>';
+      if (avecDate) {
+        html += '<td><input type="date"' + attr + ' data-k="d" value="' + e.d + '"></td>';
+      }
+      html += '<td><input type="number" step="1" min="0"' + attr + ' data-k="j" value="' + e.j + '"></td>';
+      html += '<td><button class="btn del" data-l="' + nom + '" data-del="' + i + '">✕</button></td></tr>';
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  function calcBord() {
+    $("bErr").textContent = "";
+    const t = num("b_t");
+    const c = num("b_c");
+    const f = num("b_f");
+    const v = num("b_v");
+    const jb = num("b_jb");
+
+    $("bDiv").textContent = t > 0 ? (36000 / t).toFixed(2) : "—";
+
+    const lignes = [];
+    const T = { N: 0, nb: 0, esc: 0, com: 0, ht: 0, tva: 0, ttc: 0, net: 0, netJ: 0 };
+
+    listes.bord.forEach((e, i) => {
+      const N = parseFloat(e.n) || 0;
+      const n = (parseInt(e.j) || 0) + jb;
+      const nb = (N * n) / 100;
+      const esc = (N * t * n) / 36000;
+      const com = (N * c * n) / 36000 + f;
+      const ht = esc + com;
+      const tva = (ht * v) / 100;
+      const ttc = ht + tva;
+      const net = N - ttc;
+
+      lignes.push({ num: i + 1, N, n, nb, esc, com, ht, tva, ttc, net });
+      T.N += N;
+      T.nb += nb;
+      T.esc += esc;
+      T.com += com;
+      T.ht += ht;
+      T.tva += tva;
+      T.ttc += ttc;
+      T.net += net;
+      T.netJ += net * n;
+    });
+
+    const tr = T.netJ > 0 ? (T.ttc * 36000) / T.netJ : 0;
+    dernierBord = { lignes, T, tr };
+
+    const cell = (x) => '<td class="num">' + fmt(x) + "</td>";
+    let out = "";
+
+    lignes.forEach(function (l) {
+      out +=
+        "<tr><td>" + l.num + "</td>" +
+        cell(l.N) + '<td class="num">' + l.n + "</td>" +
+        cell(l.nb) + cell(l.esc) + cell(l.com) + cell(l.ht) + cell(l.tva) + cell(l.ttc) + cell(l.net) +
+        "</tr>";
+    });
+
+    out +=
+      '<tr class="total"><td>Total</td>' +
+      cell(T.N) + "<td></td>" + cell(T.nb) + cell(T.esc) + cell(T.com) + cell(T.ht) + cell(T.tva) + cell(T.ttc) + cell(T.net) +
+      "</tr>";
+
+    $("bOut").innerHTML = out;
+    $("bNom").textContent = fmt(T.N);
+    $("bTTC").textContent = fmt(T.ttc);
+    $("bNet").textContent = fmt(T.net);
+    $("bTR").textContent = tr.toFixed(2) + " %";
+  }
+
+  function conditionsBord() {
+    return {
+      dn: $("b_dn").value,
+      t: num("b_t"),
+      c: num("b_c"),
+      f: num("b_f"),
+      v: num("b_v"),
+      jb: num("b_jb")
+    };
+  }
+
+  $("bCond").addEventListener("input", calcBord);
+
+  $("b_dn").addEventListener("change", () => {
+    listes.bord.forEach((e) => {
+      if (e.d && $("b_dn").value) {
+        e.j = joursEntre($("b_dn").value, e.d);
+      }
+    });
+    afficherSaisie("bord");
+    calcBord();
+  });
+
+  $("bSave").addEventListener("click", () => {
+    if (!dernierBord || dernierBord.T.N <= 0) {
+      $("bErr").textContent = "Saisis au moins un effet.";
+      return;
+    }
+
+    ajouterHistorique({
+      type: "bordereau",
+      nominal: dernierBord.T.N,
+      net: dernierBord.T.net,
+      data: {
+        effets: listes.bord.map((e) => ({ ...e })),
+        cond: conditionsBord()
+      }
+    });
+  });
+
+  $("bPrint").addEventListener("click", () => window.print());
+
+  $("bCsv").addEventListener("click", () => {
+    if (!dernierBord) return;
+
+    const { lignes, T } = dernierBord;
+    const L = (a) => a.map((v) => (typeof v === "number" ? v.toFixed(3) : v)).join(";");
+
+    let csv = "N;Nominal;Jours;Nombre;Escompte;Commission;AgiosHT;TVA;AgiosTTC;Net\n";
+    lignes.forEach((l) => {
+      csv += L([l.num, l.N, l.n, l.nb, l.esc, l.com, l.ht, l.tva, l.ttc, l.net]) + "\n";
+    });
+    csv += L(["Total", T.N, "", T.nb, T.esc, T.com, T.ht, T.tva, T.ttc, T.net]);
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "bordereau.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  function calcMoy() {
+    let sN = 0;
+    let sNJ = 0;
+
+    listes.moy.forEach((e) => {
+      const N = parseFloat(e.n) || 0;
+      sN += N;
+      sNJ += N * (parseInt(e.j) || 0);
+    });
+
+    $("mNom").textContent = fmt(sN);
+    $("mEch").textContent = (sN > 0 ? (sNJ / sN).toFixed(2) : "0") + " jours";
+  }
+
+  document.addEventListener("input", (ev) => {
+    const el = ev.target;
+    const nom = el.dataset.l;
+    const i = parseInt(el.dataset.i);
+
+    if (!nom || isNaN(i)) return;
+
+    listes[nom][i][el.dataset.k] = el.value;
+
+    if (nom === "bord" && el.dataset.k === "d" && $("b_dn").value && el.value) {
+      listes.bord[i].j = joursEntre($("b_dn").value, el.value);
+      el.closest("tr").querySelector('[data-k="j"]').value = listes.bord[i].j;
+    }
+
+    if (nom === "bord") calcBord();
+    else calcMoy();
+  });
+
+  document.addEventListener("click", (ev) => {
+    const b = ev.target;
+    const nom = b.dataset.l || b.dataset.add || b.dataset.reset;
+
+    if (b.dataset.del !== undefined) {
+      if (listes[nom].length < 2) return;
+      listes[nom].splice(parseInt(b.dataset.del), 1);
+      afficherSaisie(nom);
+      if (nom === "bord") calcBord();
+      else calcMoy();
+      return;
+    }
+
+    if (b.dataset.add) {
+      listes[nom].push(nom === "bord" ? { n: 0, d: "", j: 0 } : { n: 0, j: 0 });
+      afficherSaisie(nom);
+      if (nom === "bord") calcBord();
+      else calcMoy();
+      return;
+    }
+
+    if (b.dataset.reset) {
+      listes[nom] = [nom === "bord" ? { n: 0, d: "", j: 0 } : { n: 0, j: 0 }];
+      afficherSaisie(nom);
+      if (nom === "bord") calcBord();
+      else calcMoy();
+    }
+  });
+
+  function ajouterHistorique(item) {
+    item.date = new Date().toLocaleDateString("fr-FR");
+    historique.unshift(item);
+    historique = historique.slice(0, 40);
+    store.set("historique", historique);
+    afficherHistorique();
+  }
+
+  function afficherHistorique() {
+    if (historique.length === 0) {
+      $("hBody").innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Aucun calcul enregistré</td></tr>';
+      return;
+    }
+
+    let html = "";
+    historique.forEach(function (h, i) {
+      html += "<tr>" +
+        "<td>" + h.date + "</td>" +
+        "<td>" + (h.type === "simple" ? "Escompte simple" : "Bordereau") + "</td>" +
+        '<td class="num">' + fmt(h.nominal) + '</td>' +
+        '<td class="num">' + fmt(h.net) + '</td>' +
+        '<td><button class="btn ghost" data-open="' + i + '">Ouvrir</button> ' +
+        '<button class="btn del" data-hdel="' + i + '">✕</button></td>' +
+        "</tr>";
+    });
+
+    $("hBody").innerHTML = html;
+  }
+
+  $("hBody").addEventListener("click", (ev) => {
+    const o = ev.target.dataset.open;
+    const d = ev.target.dataset.hdel;
+
+    if (d !== undefined) {
+      historique.splice(+d, 1);
+      store.set("historique", historique);
+      afficherHistorique();
+      return;
+    }
+
+    if (o === undefined) return;
+
+    const h = historique[+o];
+    if (h.type === "simple") {
+      const s = h.data;
+      $("s_N").value = s.N;
+      $("s_t").value = s.t;
+      $("s_n").value = s.n - s.jb;
+      $("s_jb").value = s.jb;
+      $("s_c").value = s.c;
+      $("s_f").value = s.f;
+      $("s_v").value = s.v;
+      calcSimple();
+      ouvrirOnglet("simple");
+    } else {
+      const c = h.data.cond;
+      listes.bord = h.data.effets.map((e) => ({ ...e }));
+      $("b_dn").value = c.dn || "";
+      $("b_t").value = c.t;
+      $("b_c").value = c.c;
+      $("b_f").value = c.f;
+      $("b_v").value = c.v;
+      $("b_jb").value = c.jb;
+      afficherSaisie("bord");
+      calcBord();
+      ouvrirOnglet("bord");
+    }
+  });
+
+  $("btnTheme").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    store.set("theme", document.body.classList.contains("dark") ? "dark" : "light");
+  });
+
+  historique = store.get("historique", []);
+  if (store.get("theme", "light") === "dark") {
+    document.body.classList.add("dark");
+  }
+
+  afficherSaisie("bord");
+  afficherSaisie("moy");
+  calcSimple();
+  calcBord();
+  calcMoy();
+  afficherHistorique();
+</script>
+</body>
+</html> 
